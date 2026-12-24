@@ -1,0 +1,1 @@
+{ "name": "Estampida", "short_name": "Estampida", "lang": "es", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#ffd9a0", "theme_color": "#1f9fb5", "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png" }] }
