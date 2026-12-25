@@ -9,3 +9,7 @@ Carreras de animales low poly con preguntas de cultura general.
 - `juego.js`: carrera, menús y sonido
 
 Usa [three.js](https://threejs.org) r147 (licencia MIT).
+
+## Otros juegos
+
+- [`cafe-polar/`](cafe-polar/): incremental de una cafetería de pingüinos
