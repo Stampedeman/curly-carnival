@@ -19,7 +19,6 @@ const crearMotor = (D) => {
     recetas: { cafe: 1 }, personal: Object.fromEntries(D.personal.map(p => [p.id, 0])), nivel: {},
     local: Object.fromEntries(D.local.map(p => [p.id, p.ini])), estilo: 0, decor: {}, suc: {}, album: {},
     estrellas: 0, gastadas: 0, ventajas: {}, meta: 0, eras: 0, monopolio: false,
-    auto: { recetas: true, personal: true, local: true, mundo: true },
     ajustes: { sonido: true, musica: true, nombre: 'Café Polar' }, hora: Date.now(), jugado: 0
   });
 
@@ -97,24 +96,12 @@ const crearMotor = (D) => {
   };
   G.cobraSuc = id => { const b = G.s.suc[id]; if (!b || b.caja < 1) return 0; const n = b.caja; b.caja = 0; gana(n, false); return n; };
 
-  // La administradora compra lo más barato, sin gastar más de la mitad de la caja
-  const administra = () => {
-    const s = G.s, op = [];
-    const pon = (t, id) => { const o = G.oferta(t, id); if (o) op.push([o.costo, t, id]); };
-    if (s.auto.recetas) D.recetas.forEach(r => G.abierta('receta', r.id) && pon('receta', r.id));
-    if (s.auto.personal) D.personal.forEach(p => { pon('personal', p.id); pon('nivel', p.id); });
-    if (s.auto.local) { D.local.forEach(p => pon('local', p.id)); D.decor.forEach(d => pon('decor', d.id)); pon('estilo'); }
-    if (s.auto.mundo) D.regiones.forEach(r => { if (G.abierta('suc', r.id)) { pon('suc', r.id); pon('gerenteSuc', r.id); } });
-    op.sort((a, b) => a[0] - b[0]);
-    if (op[0] && op[0][0] <= s.plata * .5) return G.compra(op[0][1], op[0][2]);
-  };
-
   // ---------- estrellas (nueva era) ----------
   G.estrellasPor = () => { const c = G.s.corrida; return c < 1e8 ? 0 : Math.floor(5 * (c / 1e8) ** .2); };
   G.nuevaEra = () => {
     const n = G.estrellasPor(); if (!n) return false;
     const v = G.s, s = nuevo();
-    for (const k of ['total', 'servidos', 'album', 'gastadas', 'ventajas', 'meta', 'monopolio', 'auto', 'ajustes', 'jugado']) s[k] = v[k];
+    for (const k of ['total', 'servidos', 'album', 'gastadas', 'ventajas', 'meta', 'monopolio', 'ajustes', 'jugado']) s[k] = v[k];
     s.estrellas = v.estrellas + n; s.eras = v.eras + 1;
     if (s.ventajas.fiel) { s.personal.mesero = 1; s.personal.barista = 1; }
     G.carga(s); ev('era', { n }); return n;
@@ -160,7 +147,7 @@ const crearMotor = (D) => {
   // ---------- equipo ----------
   const casa = (rol, i) => ({
     jugador: [700, 640], mesero: [PASILLOS[[2, 1, 3, 0, 4, 2][i]] + 25, 290], barista: [MAQ[i % 5] + 42, DETRAS], limpieza: [[1130, 1190, 1250][i], 300],
-    cajero: [925, DETRAS], admin: [1240, 520], gerente: [1190, 640], musico: [80, 606], botarga: [430, 905], fotografa: [1130, 905]
+    cajero: [925, DETRAS], gerente: [1190, 640], musico: [80, 606], botarga: [430, 905], fotografa: [1130, 905]
   }[rol] || [0, 0]);
   const contrata = (rol, nuevo) => {
     if (rol === 'proveedor') return;
@@ -174,8 +161,11 @@ const crearMotor = (D) => {
   G.carga = s => {
     const b = nuevo();
     G.s = { ...b, ...s };
-    for (const k of ['personal', 'local', 'auto', 'ajustes']) G.s[k] = { ...b[k], ...(s?.[k] || {}) };
-    Object.assign(G, { mesas: [], clientes: [], pedidos: [], charcos: [], equipo: [], cola: [], trineo: null, regalo: null, fiebre: 0, estampida: 0, seg: 0, tSeg: 0, tCliente: .3, tRegalo: 50, tVip: 60, tAdmin: 3, tCaja: 0, avisoInsumos: 0 });
+    for (const k of ['personal', 'local', 'ajustes']) G.s[k] = { ...b[k], ...(s?.[k] || {}) };
+    G.s.nivel = { ...G.s.nivel }; delete G.s.auto;
+    if (G.s.personal.admin) G.s.plata += 2500 + 3750 * (1.85 ** (G.s.nivel.admin || 0) - 1) / .85; // puesto retirado: se devuelve lo pagado
+    delete G.s.personal.admin; delete G.s.nivel.admin;
+    Object.assign(G, { mesas: [], clientes: [], pedidos: [], charcos: [], equipo: [], cola: [], trineo: null, regalo: null, fiebre: 0, estampida: 0, seg: 0, tSeg: 0, tCliente: .3, tRegalo: 50, tVip: 60, tCaja: 0, avisoInsumos: 0 });
     G.jugador = contrata('jugador');
     for (const p of D.personal) for (let i = 0; i < G.s.personal[p.id]; i++) contrata(p.id);
     armaMesas();
@@ -338,7 +328,6 @@ const crearMotor = (D) => {
     G.fiebre = Math.max(0, G.fiebre - dt);
     // sucursales
     for (const r of D.regiones) { const b = s.suc[r.id]; if (!b) continue; const g = G.sucGana(r.id) * dt; if (b.g) gana(g, false); else b.caja = Math.min(b.caja + g, G.sucGana(r.id) * 300); }
-    if (s.personal.admin && (G.tAdmin -= dt) <= 0) { administra(); G.tAdmin = 3 / (1 + .25 * nivel('admin')); }
     if ((G.tSeg += dt) >= 1) { s.ritmo += (G.seg / G.tSeg / (G.fiebre > 0 ? 3 : 1) - s.ritmo) * .04; G.seg = 0; G.tSeg = 0; }
   };
 

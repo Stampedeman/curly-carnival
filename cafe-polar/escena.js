@@ -173,7 +173,7 @@ const crearEscena = (G, D, lienzo, ui) => {
       golpe(a.x - 46, a.y - 108, 92, 108, a === j ? 1 : 2, () => { G.anima(a); ui.saluda(a.rol); });
     });
     if (G.s.personal.musico || G.s.plata > 1e4) z_(570, () => { pon(g, sprite('tarima'), 80, 632, .72); });
-    if (G.s.personal.admin) z_(566, () => { pon(g, sprite('escritorio'), 1240, 568, .95); golpe(1160, 480, 160, 90, 3, () => ui.abre('equipo')); });
+    z_(566, () => { pon(g, sprite('escritorio'), 1240, 568, .95); golpe(1160, 480, 160, 90, 3, () => ui.abre('equipo')); });
     // decoración comprada y la siguiente disponible
     let falta = null; for (const d of D.decor) { if (G.s.decor[d.id]) z_(d.y, () => { const s = sprite(d.id), b = d.id === 'peluche' ? 1 : .95; pon(g, s, d.x, d.y, b); if (d.id === 'chimenea' && !calma && Math.random() < dt * 3) suelta({ k: 'fuego', x: d.x + (Math.random() - .5) * 30, y: d.y - 30, e: .22, v: .8 }); golpe(d.x - s.w / 2, d.y - s.h, s.w, s.h, 1, sorpresa(d.id, d.x, d.y - s.h, d.id === 'chimenea' ? 'fuego' : 'corazon')); }); else falta ||= d; }
     if (falta && G.s.plata > falta.costo * .35) z_(falta.y, () => { const s = sprite(falta.id); g.globalAlpha = .3; pon(g, s, falta.x, falta.y, .95); g.globalAlpha = 1; etiqueta(falta.x, falta.y - s.h / 2, ui.num(falta.costo), G.s.plata >= falta.costo); golpe(falta.x - 70, falta.y - s.h, 140, s.h, 2, () => ui.compra('decor', falta.id)); });

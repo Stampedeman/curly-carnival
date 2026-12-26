@@ -29,7 +29,7 @@
   const dia = $('dialogo'); const dialogo = (icono, titulo, html, botones = [['Listo', '']]) => { dia.innerHTML = `${img(icono)}<h2>${titulo}</h2>${html}<div>${botones.map(([t, a], i) => `<button class="comprar ${i ? 'sec' : ''}" data-a="${a || 'cierraDialogo'}">${t}</button>`).join('')}</div>`; if (!dia.open) dia.showModal(); };
   const FRASES = {
     jugador: ['¡Hoy va a ser un gran día!', '¡Aquí mando yo!', 'Huele a café recién molido'], mesero: ['¡A la orden!', '¡Ya casi llego!', 'No tiré ninguna taza hoy'], barista: ['El secreto es la nieve fresca', '¡Sale otra tacita!'], limpieza: ['¡Rechinando de limpio!', 'Cuidado, está mojado'],
-    cajero: ['¿Le doy su cambio en sardinas?', 'Todo cuadra, jefe'], proveedor: ['¡Entrega especial!', 'Mi trineo vuela'], admin: ['Las gráficas van para arriba', 'Yo me encargo de comprar'], gerente: ['¡Vamos, equipo!', 'Excelente servicio, como siempre'], musico: ['Esta la compuse para ti', '¿Alguna petición?'], botarga: ['¡Hace mucho calor aquí!', '¡Pasen, pasen!'], fotografa: ['¡Digan sardina!', 'Esa taza salió guapísima']
+    cajero: ['¿Le doy su cambio en sardinas?', 'Todo cuadra, jefe'], proveedor: ['¡Entrega especial!', 'Mi trineo vuela'], gerente: ['¡Vamos, equipo!', 'Excelente servicio, como siempre'], musico: ['Esta la compuse para ti', '¿Alguna petición?'], botarga: ['¡Hace mucho calor aquí!', '¡Pasen, pasen!'], fotografa: ['¡Digan sardina!', 'Esa taza salió guapísima']
   };
 
   // ---------- acciones ----------
@@ -52,9 +52,8 @@
       const n = G.s.recetas[r.id] || 0, o = G.oferta('receta', r.id, modo), h = sig(n), a = ant(n);
       return fila(r.id, 'com:' + r.id, `<strong>${r.nombre}</strong><small>${n ? `Nivel ${n} · se vende a ${num(G.precio(r.id))}` : `Nueva receta desde ${num(r.precio * G.mult() * G.fama())}`}</small>${n && h ? `<i><b style="width:${(n - a) / (h - a) * 100}%"></b></i><small>Al nivel ${h} vale el doble</small>` : ''}`, boton('receta', r.id, o, n ? `+${o?.n} nivel${o?.n > 1 ? 'es' : ''}` : 'Agregar'));
     }) }),
-    equipo: () => { const a = G.s.auto, sw = [['recetas', 'Recetas'], ['personal', 'Equipo'], ['local', 'Local'], ['mundo', 'Sucursales']];
+    equipo: () => {
       return { titulo: 'Equipo', extra: modos(), filas: [
-        ...(G.s.personal.admin ? [['auto', `<h3>La administradora puede comprar</h3><div class="interruptores">${sw.map(([k, t]) => `<button data-a="auto" data-v="${k}" aria-pressed="${!!a[k]}">${t}: ${a[k] ? 'sí' : 'no'}</button>`).join('')}</div>`, '']] : []),
         ...D.personal.map(p => { const n = G.s.personal[p.id], lv = G.s.nivel[p.id] || 0, c = G.oferta('personal', p.id), v = G.oferta('nivel', p.id, modo);
           return fila(p.id, 'rol:' + p.id, `<strong>${p.nombre}${p.max > 1 && n ? ` ×${n}` : ''}</strong><small>${p.hace}</small>${n ? `<small>Nivel ${lv} de ${D.nivelMax}</small>` : ''}`, `<div class="doble">${c ? boton('personal', p.id, c, 'Contratar') : ''}${n ? boton('nivel', p.id, v, `Capacitar +${v?.n}`, 'sec') : ''}</div>`); })] }; },
     local: () => { const s = G.s, e = D.estilos[s.estilo + 1];
@@ -113,7 +112,7 @@
   const codifica = () => btoa(unescape(encodeURIComponent(JSON.stringify(G.s))));
   const ACC = {
     panel: v => abre(v), cierra: () => abre(panel), modo: v => { modo = v === 'max' ? v : +v; refresca(true); }, compra: (v, e) => compra(e.dataset.t, v, ['receta', 'nivel', 'suc'].includes(e.dataset.t) ? modo : 1),
-    auto: v => { G.s.auto[v] = !G.s.auto[v]; refresca(true); }, ajuste: v => { G.s.ajustes[v] = !G.s.ajustes[v]; refresca(true); }, seccion: v => { seccion = v; $('cuerpo').scrollTop = 0; refresca(true); }, region: v => { region = v; if (G.s.suc[v]) { const n = G.cobraSuc(v); if (n) { suena('moneda'); aviso(`+${num(n)} pececitos`); } } $('cuerpo').scrollTop = 0; refresca(true); },
+    ajuste: v => { G.s.ajustes[v] = !G.s.ajustes[v]; refresca(true); }, seccion: v => { seccion = v; $('cuerpo').scrollTop = 0; refresca(true); }, region: v => { region = v; if (G.s.suc[v]) { const n = G.cobraSuc(v); if (n) { suena('moneda'); aviso(`+${num(n)} pececitos`); } } $('cuerpo').scrollTop = 0; refresca(true); },
     cobraTodo: () => { const n = D.regiones.reduce((a, r) => a + G.cobraSuc(r.id), 0); if (n) { suena('moneda'); aviso(`+${num(n)} pececitos`); } refresca(true); }, meta: () => { const m = G.metaInfo(); if (!G.cobraMeta()) aviso(m.txt); }, ventaja: v => { if (!G.compraVentaja(v)) { suena('no'); aviso('Te faltan estrellas'); } refresca(true); },
     era: () => dialogo('estrella', '¿Vender la franquicia?', `<p>Ganas <b>${G.estrellasPor()} estrellas de aurora</b> y empiezas otra vez con un café de nieve.</p>`, [['Vender', 'eraSi'], ['Todavía no', '']]), eraSi: () => { dia.close(); G.nuevaEra(); escena.rehace(); escena.centra(); guarda(); refresca(true); },
     zoom: v => escena.zoom(+v), centra: () => escena.centra(), cierraDialogo: () => dia.close(),
