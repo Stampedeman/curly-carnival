@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El impostor</title>
+<meta name="claude:search" content="Juego de fiesta del impostor en español para un solo dispositivo. Se elige cuántas personas juegan, cuántos impostores hay y la temática, y el teléfono pasa de mano en mano con un toque mostrando la palabra secreta o el papel de impostor. Diseño en blanco y negro. Parecido a Spyfall, Undercover o la palabra secreta.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{color-scheme:light;background:#fff;color:#000;font:17px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,label{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{background:none;border:0;padding:0}
+:focus-visible,label:has(:focus-visible){outline:3px solid #777;outline-offset:3px}
+h1,h2,.big{font-weight:850;font-stretch:80%;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:44px}
+main{min-height:100%;display:flex;flex-direction:column}
+.in{width:100%;max-width:560px;margin-inline:auto;padding-inline:20px}
+
+/* Configuración */
+#gente{background:#000;color:#fff;flex:1 0 auto;display:flex;align-items:center}
+#gente .in{padding-block:26px;display:grid;gap:24px}
+#fila{display:flex;flex-wrap:wrap;gap:10px;height:132px;align-content:center}
+#fila svg{height:56px;width:42px;overflow:visible}
+#fila.solo svg{height:80px;width:60px}
+#fila.muchos{gap:7px}#fila.muchos svg{height:35px;width:26px}
+#fila path{stroke:#fff;stroke-width:2.5;fill:#fff}
+#fila .imp path{fill:#000}
+form{padding-block:20px 24px;display:grid;gap:18px}
+.num{display:flex;align-items:center;justify-content:space-between;font-weight:650}
+.num div{display:flex;align-items:center}
+.num output{width:56px;text-align:center;font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
+.num button{width:48px;height:48px;border:2px solid #000;border-radius:50%;font-size:26px;line-height:1}
+.num button:disabled{border-color:#ccc;color:#aaa;cursor:default}
+fieldset{border:0;padding:0}
+legend{font-weight:650;margin-bottom:10px;padding:0}
+#temas{display:flex;flex-wrap:wrap;gap:8px}
+#temas label{position:relative;border:2px solid #000;border-radius:24px;padding:0 15px;line-height:42px;font-size:16px}
+#temas input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#temas label:has(:checked){background:#000;color:#fff}
+.go{width:100%;min-height:60px;border-radius:30px;background:#000;color:#fff;font-size:20px;font-weight:750}
+.alt{width:100%;min-height:52px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+
+/* Turnos: misma pantalla para todos, para que nadie note quién es el impostor */
+#turno{position:relative;height:100%}
+#toque{width:100%;height:100%;padding:72px 20px 44px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center}
+#toque.tapado{background:#000;color:#fff}
+#toque.visto{background:#fff;color:#000}
+#rot{font-size:20px;font-weight:650}
+#cen{width:100%;font-size:clamp(38px,13vw,104px);overflow-wrap:break-word;hyphens:none}
+#toque.tapado #cen{font-size:min(56vw,44vh,340px);letter-spacing:-.05em}
+#pie{font-size:18px}
+#salir{position:absolute;top:10px;right:10px;padding:0 14px;min-height:44px;color:#fff;font-size:16px}
+#turno:has(.visto) #salir{color:#000}
+
+/* Final */
+#fin{background:#000;color:#fff}
+#fin .in{flex:1;padding-block:48px 28px;display:flex;flex-direction:column;gap:20px}
+#fin .sp{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px}
+#fin .big{font-size:clamp(38px,12.5vw,84px);overflow-wrap:break-word}
+#fin .go{background:#fff;color:#000}
+#fin p{font-size:18px}
+#fin dt{font-size:18px;margin-bottom:6px}
+#fin dd+dt{margin-top:32px}
+</style>
+</head>
+<body>
+
+<main id="config">
+  <div id="gente"><div class="in"><h1>El impostor</h1><div id="fila" role="img"></div></div></div>
+  <form class="in" id="f">
+    <div class="num"><span>Personas</span><div>
+      <button type="button" id="p-menos" aria-label="Menos personas">−</button><output id="p"></output><button type="button" id="p-mas" aria-label="Más personas">+</button></div></div>
+    <div class="num"><span>Impostores</span><div>
+      <button type="button" id="i-menos" aria-label="Menos impostores">−</button><output id="i"></output><button type="button" id="i-mas" aria-label="Más impostores">+</button></div></div>
+    <fieldset><legend>Temática</legend><div id="temas"></div></fieldset>
+    <button class="go">Jugar</button>
+  </form>
+</main>
+
+<main id="turno" hidden>
+  <button id="toque"><span id="rot"></span><span id="cen" class="big"></span><span id="pie"></span></button>
+  <button id="salir">Salir</button>
+</main>
+
+<main id="fin" hidden><div class="in">
+  <div class="sp" id="debate"><h2 class="big" id="empieza"></h2><p>Cada quien dice una pista sobre la palabra, sin decirla. Después, voten quién es el impostor.</p></div>
+  <div class="sp" id="verdad"><dl><dt id="quien"></dt><dd class="big" id="imps"></dd><dt>La palabra era</dt><dd class="big" id="pal"></dd></dl></div>
+  <button class="go" id="revelar">Revelar</button>
+  <button class="go" id="otra">Otra ronda</button>
+  <button class="alt" id="cambiar">Cambiar configuración</button>
+</div></main>
+
+<script>
+{
+// Para añadir palabras o temáticas, edita esta lista: palabras separadas por coma.
+const TEMAS = {
+  'Animales': 'Perro,Gato,Elefante,Jirafa,León,Tigre,Delfín,Tiburón,Pingüino,Águila,Serpiente,Cocodrilo,Canguro,Koala,Caballo,Vaca,Cerdo,Gallina,Oveja,Conejo,Ratón,Murciélago,Pulpo,Ballena,Tortuga,Rana,Abeja,Mariposa,Araña,Hormiga,Búho,Loro,Mono,Oso,Lobo,Zorro,Camello,Cebra,Hipopótamo,Flamenco',
+  'Comida': 'Pizza,Hamburguesa,Taco,Sushi,Paella,Ensalada,Sopa,Helado,Chocolate,Pan,Queso,Huevo,Arroz,Espagueti,Lasaña,Empanada,Ceviche,Croqueta,Tortilla,Papas fritas,Palomitas,Galleta,Pastel,Flan,Churros,Plátano,Manzana,Sandía,Piña,Fresa,Aguacate,Tomate,Cebolla,Zanahoria,Miel,Café,Limonada,Yogur,Cereal,Perro caliente',
+  'Lugares': 'Playa,Hospital,Escuela,Aeropuerto,Cine,Biblioteca,Supermercado,Restaurante,Iglesia,Museo,Zoológico,Gimnasio,Estadio,Parque,Hotel,Banco,Farmacia,Cárcel,Castillo,Desierto,Selva,Volcán,Isla,Montaña,Granja,Circo,Teatro,Discoteca,Peluquería,Panadería,Gasolinera,Cementerio,Universidad,Oficina,Ascensor,Submarino,Crucero,Estación de tren,Parque de diversiones,Estación espacial',
+  'Objetos': 'Paraguas,Reloj,Lámpara,Espejo,Silla,Tijeras,Martillo,Teléfono,Televisor,Guitarra,Mochila,Llave,Almohada,Cepillo de dientes,Peine,Cuchara,Sartén,Refrigerador,Lavadora,Escoba,Vela,Libro,Lápiz,Gafas,Zapato,Sombrero,Anillo,Bicicleta,Balón,Escalera,Cámara,Microondas,Ventilador,Jabón,Toalla,Maleta,Globo,Moneda,Brújula,Control remoto',
+  'Profesiones': 'Médico,Bombero,Policía,Maestro,Cocinero,Piloto,Astronauta,Abogado,Carpintero,Electricista,Plomero,Mecánico,Dentista,Veterinario,Peluquero,Periodista,Fotógrafo,Actor,Cantante,Pintor,Escritor,Arquitecto,Agricultor,Pescador,Panadero,Mesero,Juez,Soldado,Detective,Payaso,Mago,Futbolista,Científico,Programador,Taxista,Cartero,Jardinero,Enfermero,Cajero,Salvavidas',
+  'Deportes': 'Fútbol,Baloncesto,Tenis,Natación,Béisbol,Voleibol,Golf,Boxeo,Ciclismo,Atletismo,Gimnasia,Surf,Esquí,Patinaje,Judo,Karate,Esgrima,Rugby,Hockey,Bádminton,Ping-pong,Escalada,Equitación,Remo,Buceo,Paracaidismo,Ajedrez,Billar,Bolos,Tiro con arco,Maratón,Yoga,Waterpolo,Automovilismo,Motociclismo,Halterofilia,Lucha libre,Skateboarding,Balonmano,Pádel',
+  'Películas': 'Titanic,Shrek,Toy Story,El rey león,Harry Potter,Star Wars,Matrix,Avatar,Frozen,Coco,Buscando a Nemo,Jurassic Park,Spider-Man,Batman,Superman,Los Vengadores,Piratas del Caribe,El Señor de los Anillos,Rocky,Rápidos y furiosos,Mi pobre angelito,E.T.,Tiburón,King Kong,Godzilla,Los increíbles,Up,Ratatouille,Cars,Monsters Inc.,Aladdín,La sirenita,Barbie,Indiana Jones,Volver al futuro,Los cazafantasmas,Gladiador,Kung Fu Panda,Madagascar,Mi villano favorito'
+};
+const LISTAS = Object.fromEntries(Object.entries(TEMAS).map(([k, v]) => [k, v.split(',')]));
+LISTAS['Mezcla'] = Object.values(LISTAS).flat();
+const MIN = 3, MAX = 20, CLAVE = 'impostor', PAUSA = 500;
+const $ = id => document.getElementById(id);
+const azar = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const maxImp = n => Math.floor((n - 1) / 2);
+
+// fase: config | tapado | visto | debate | verdad
+let S = {fase: 'config', n: 5, k: 1, tema: 'Mezcla', usadas: [], turno: 0, imps: [], palabra: '', empieza: 0};
+let ultimo = 0;
+
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify({n: S.n, k: S.k, tema: S.tema, usadas: S.usadas})); } catch {}
+}
+function validar() {
+  S.n = Math.min(MAX, Math.max(MIN, S.n | 0));
+  S.k = Math.min(maxImp(S.n), Math.max(1, S.k | 0));
+  if (!Object.hasOwn(LISTAS, S.tema)) S.tema = 'Mezcla';
+  if (!Array.isArray(S.usadas)) S.usadas = [];
+}
+function repartir() {
+  // No repite palabras hasta agotar la temática.
+  const lista = LISTAS[S.tema];
+  let libres = lista.filter(w => !S.usadas.includes(w));
+  if (!libres.length) {
+    S.usadas = S.usadas.filter(w => !lista.includes(w));
+    libres = lista.filter(w => w !== S.palabra);
+  }
+  S.palabra = libres[azar(libres.length)];
+  S.usadas.push(S.palabra);
+  const todos = Array.from({length: S.n}, (_, i) => i + 1);
+  S.imps = Array.from({length: S.k}, () => todos.splice(azar(todos.length), 1)[0]).sort((a, b) => a - b);
+  S.empieza = 1 + azar(S.n);
+  S.turno = 1;
+  guardar();
+  ir('tapado');
+}
+function ir(fase) { S.fase = fase; ultimo = performance.now(); pintar(); }
+
+function pintar() {
+  const f = S.fase, enTurno = f === 'tapado' || f === 'visto', enFin = f === 'debate' || f === 'verdad';
+  $('config').hidden = f !== 'config'; $('turno').hidden = !enTurno; $('fin').hidden = !enFin;
+  if (f === 'config') {
+    $('p').value = S.n; $('i').value = S.k;
+    $('p-menos').disabled = S.n <= MIN; $('p-mas').disabled = S.n >= MAX;
+    $('i-menos').disabled = S.k <= 1; $('i-mas').disabled = S.k >= maxImp(S.n);
+    $('fila').className = S.n <= 4 ? 'solo' : S.n > 10 ? 'muchos' : '';
+    $('fila').setAttribute('aria-label', `${S.n} personas, ${S.k} de ellas impostoras`);
+    $('fila').innerHTML = Array.from({length: S.n}, (_, i) =>
+      `<svg viewBox="0 0 42 56" class="${i >= S.n - S.k ? 'imp' : ''}"><path d="M21 2a11 11 0 1 1 0 22a11 11 0 1 1 0-22ZM2 54V46a19 17 0 0 1 38 0V54Z"/></svg>`).join('');
+    document.querySelectorAll('#temas input').forEach(e => e.checked = e.value === S.tema);
+  } else if (enTurno) {
+    const visto = f === 'visto';
+    $('toque').className = f;
+    $('rot').textContent = visto ? `Jugador ${S.turno}` : 'Jugador';
+    $('cen').textContent = !visto ? S.turno : S.imps.includes(S.turno) ? 'Impostor' : S.palabra;
+    $('pie').textContent = !visto ? 'Toca para ver tu palabra' : S.turno < S.n ? 'Toca y pasa el teléfono' : 'Toca para empezar';
+  } else {
+    const v = f === 'verdad';
+    $('debate').hidden = $('revelar').hidden = v;
+    $('verdad').hidden = $('otra').hidden = !v;
+    $('cambiar').hidden = !v;
+    $('empieza').textContent = `Empieza el jugador ${S.empieza}`;
+    // Los datos secretos solo entran en la página al revelar.
+    $('quien').textContent = S.k > 1 ? 'Los impostores eran' : 'El impostor era';
+    $('imps').textContent = v ? (S.k > 1 ? 'Jugadores ' : 'Jugador ') + new Intl.ListFormat('es').format(S.imps.map(String)) : '';
+    $('pal').textContent = v ? S.palabra : '';
+  }
+  scrollTo(0, 0);
+}
+
+$('temas').innerHTML = ['Mezcla', ...Object.keys(TEMAS)].map((t, i) =>
+  `<label><input type="radio" name="tema" id="t${i}" value="${t}">${t}</label>`).join('');
+$('temas').onchange = e => { S.tema = e.target.value; guardar(); };
+for (const [id, campo, d] of [['p-menos', 'n', -1], ['p-mas', 'n', 1], ['i-menos', 'k', -1], ['i-mas', 'k', 1]])
+  $(id).onclick = () => { S[campo] += d; validar(); guardar(); pintar(); };
+$('f').onsubmit = e => { e.preventDefault(); repartir(); };
+$('toque').onclick = () => {
+  // Un doble toque accidental no debe saltarse a nadie ni enseñar la palabra siguiente.
+  if (performance.now() - ultimo < PAUSA) return;
+  if (S.fase === 'tapado') ir('visto');
+  else if (S.turno < S.n) { S.turno++; ir('tapado'); }
+  else ir('debate');
+};
+$('revelar').onclick = () => { if (performance.now() - ultimo >= PAUSA) ir('verdad'); };
+$('otra').onclick = () => { if (performance.now() - ultimo >= PAUSA) repartir(); };
+$('salir').onclick = $('cambiar').onclick = () => ir('config');
+
+try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch {}
+const hot = window.claude?.hot;
+const arrancar = d => { if (d?.fase) S = d; validar(); pintar(); };
+hot?.snapshot?.(() => S);
+if (hot?.ready) hot.ready(arrancar); else arrancar(hot?.data);
+}
+</script>
+</body>
+</html>
