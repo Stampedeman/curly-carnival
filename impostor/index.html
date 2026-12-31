@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El impostor</title>
-<meta name="claude:search" content="Juego de fiesta del impostor en español para un solo dispositivo. Se elige cuántas personas juegan, cuántos impostores hay y la temática, y el teléfono pasa de mano en mano con un toque mostrando la palabra secreta o el papel de impostor. Diseño en blanco y negro, con sonidos y animaciones que se pueden silenciar. Parecido a Spyfall, Undercover o la palabra secreta.">
+<meta name="claude:search" content="Dos juegos de fiesta en español para un solo dispositivo, por temática. En El impostor el teléfono pasa de mano en mano con un toque y muestra la palabra secreta o el papel de impostor, como Spyfall o Undercover. En Caras y gestos los equipos actúan palabras contra reloj y suman puntos, como charadas o mímica. Diseño en blanco y negro, con sonidos y animaciones que se pueden silenciar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
@@ -16,19 +16,26 @@ button{background:none;border:0;padding:0}
 :focus-visible,label:has(:focus-visible){outline:3px solid #777;outline-offset:3px}
 h1,h2,.big{font-weight:850;font-stretch:80%;line-height:1;letter-spacing:-.02em;text-wrap:balance}
 h1{font-size:44px}
+#juegos{display:grid;justify-items:start;gap:4px;padding-right:44px}
+#juegos button{font:inherit;font-weight:850;font-stretch:80%;font-size:min(42px,11.4vw);line-height:1.08;letter-spacing:-.02em;color:#808080;text-align:left}
+#juegos [aria-pressed=true]{color:#fff}
 main{min-height:100%;display:flex;flex-direction:column}
 .in{width:100%;max-width:560px;margin-inline:auto;padding-inline:20px}
 
 /* Configuración */
 #gente{background:#000;color:#fff;flex:1 0 auto;display:flex;align-items:center}
-#gente .in{padding-block:26px;display:grid;gap:24px}
+#gente .in{padding-block:22px 14px;display:grid;gap:12px}
 #fila{display:flex;flex-wrap:wrap;gap:10px;height:132px;align-content:center}
 #fila svg{height:56px;width:42px;overflow:visible}
 #fila.solo svg{height:80px;width:60px}
 #fila.muchos{gap:7px}#fila.muchos svg{height:35px;width:26px}
 #fila path{stroke:#fff;stroke-width:2.5;fill:#fff}
 #fila .imp path{fill:#000}
-form{padding-block:20px 24px;display:grid;gap:18px}
+#fila.equipos{flex-wrap:nowrap;gap:12px;align-items:center}
+#fila.equipos svg{flex:0 1 74px;width:auto;height:104px}
+.mimo{fill:#fff;stroke:none}.mimo path{fill:none!important;stroke:#fff;stroke-width:7!important;stroke-linecap:round;stroke-linejoin:round}.mimo .tr{stroke-width:14!important}
+form{padding-top:20px;display:grid;gap:14px}
+.pie{position:sticky;bottom:0;background:#fff;padding-block:10px 18px}
 .num{display:flex;align-items:center;justify-content:space-between;font-weight:650}
 .num div{display:flex;align-items:center}
 .num output{width:56px;text-align:center;font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
@@ -51,9 +58,30 @@ legend{font-weight:650;margin-bottom:10px;padding:0}
 #rot{font-size:20px;font-weight:650}
 #cen{width:100%;font-size:clamp(38px,13vw,104px);overflow-wrap:break-word;hyphens:none}
 #toque.tapado #cen{font-size:min(56vw,44vh,340px);letter-spacing:-.05em}
-#pie{font-size:18px}
-#salir{position:absolute;top:10px;right:10px;padding:0 14px;min-height:44px;color:#fff;font-size:16px}
-#turno:has(.visto) #salir{color:#000}
+#pie{font-size:18px;white-space:pre-line}
+#salir,#salir2{position:absolute;top:10px;right:10px;padding:0 14px;min-height:44px;color:#fff;font-size:16px}
+#turno:has(.visto) #salir,#salir2{color:#000}
+
+/* Caras y gestos: quien actúa ve la palabra y el reloj */
+#actua{height:100%;min-height:0;padding:64px 20px 24px;gap:14px;text-align:center}
+#seg{font-size:64px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+#barra{height:14px;border:2px solid #000;border-radius:8px;overflow:hidden;max-width:520px;width:100%;margin-inline:auto}
+#barra i{display:block;height:100%;background:#000;transform-origin:0 50%}
+#carta{flex:1;display:grid;place-items:center;overflow:hidden}
+#carta .big{width:100%;font-size:clamp(36px,12vw,96px);overflow-wrap:break-word}
+#llevan{font-size:18px}
+.dos{display:grid;grid-template-columns:2fr 3fr;gap:10px;width:100%;max-width:520px;margin-inline:auto}
+.dos .go{min-height:76px;border-radius:38px}
+#pasar{background:#fff;color:#000;border:2px solid #000}
+#lista{list-style:none;padding:0;display:grid}
+#lista button{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;text-align:left;font-size:20px;font-weight:650;border-bottom:1px solid #444}
+#lista svg{flex:none;width:26px;height:26px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lista [aria-pressed=true] circle{fill:#fff}#lista [aria-pressed=true] path{stroke:#000;stroke-width:2.5}
+#lista [aria-pressed=false]{color:#aaa}#lista [aria-pressed=false] path{display:none}
+#tabla{display:grid;gap:14px}
+#tabla div{display:grid;grid-template-columns:88px 1fr 44px;align-items:center;gap:10px;font-size:18px;font-weight:650}
+#tabla i{display:block;height:28px;min-width:3px;background:#fff;transform-origin:0 50%}
+#tabla b{font-size:26px;text-align:right;font-variant-numeric:tabular-nums}
 
 /* Final */
 #fin{background:#000;color:#fff}
@@ -73,8 +101,8 @@ legend{font-weight:650;margin-bottom:10px;padding:0}
 #son{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;color:#fff;z-index:2}
 #son svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #son[aria-pressed=true] .no,#son[aria-pressed=false] .si{display:none}
-body[data-fase=tapado] #son,body[data-fase=visto] #son{right:auto;left:10px}
-body[data-fase=visto] #son{color:#000}
+body:is([data-fase=tapado],[data-fase=visto],[data-fase=listo],[data-fase=actua]) #son{right:auto;left:10px}
+body:is([data-fase=visto],[data-fase=actua]) #son{color:#000}
 
 /* Efectos. La pantalla anterior desaparece al instante: la palabra nunca queda a la vista durante la animación. */
 @media (prefers-reduced-motion:no-preference){
@@ -89,6 +117,11 @@ body[data-fase=visto] #son{color:#000}
   #toque.tapado #cen{animation:num .45s cubic-bezier(.3,1.5,.5,1) both}
   #toque.visto #cen{animation:pal .45s cubic-bezier(.3,1.5,.5,1) both}
   #toque.tapado #pie{animation:late 1.6s 1s ease-in-out infinite}
+  #carta .big{animation:pal .35s cubic-bezier(.3,1.5,.5,1) both}
+  #seg.prisa{animation:late 1s infinite}
+  #actua.bien::after{content:"";position:fixed;inset:0;background:#000;pointer-events:none;animation:flash .35s ease-out both}
+  #tabla i{animation:crece .9s .2s cubic-bezier(.2,.8,.3,1) both}
+  #gana,#res{animation:num .5s cubic-bezier(.3,1.5,.5,1) both}
   #empieza{animation:num .5s cubic-bezier(.3,1.5,.5,1) both}
   #fin .fila svg{animation:tiembla .3s calc(var(--i)*-.07s) ease-in-out 5}
   #fin .fila .imp path{animation:delata .15s 1.6s both}
@@ -96,9 +129,11 @@ body[data-fase=visto] #son{color:#000}
   #imps{animation:sello .35s 1.6s cubic-bezier(.2,1.3,.4,1) both}
   #pal,#dpal{animation:sube .4s 2.3s ease-out both}
   #otra,#cambiar{animation:sube .3s 2.6s ease-out both}
+  body[data-fase=final] :is(#otra,#cambiar){animation-delay:.6s}
   body.golpe{animation:sacude .35s 1.65s linear}
   body.golpe::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;animation:flash .5s 1.6s ease-out both}
 }
+@keyframes crece{from{transform:scaleX(0)}}
 @keyframes salta{from{transform:scale(0)}}
 @keyframes tapa{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
 @keyframes abre{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
@@ -119,14 +154,20 @@ body[data-fase=visto] #son{color:#000}
 <button id="son" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="si" d="M16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="no" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
 
 <main id="config">
-  <div id="gente"><div class="in"><h1>El impostor</h1><div id="fila" role="img"></div></div></div>
+  <div id="gente"><div class="in"><div id="juegos" role="group" aria-label="Juego"><button type="button" id="j-impostor">El impostor</button><button type="button" id="j-gestos">Caras y gestos</button></div><div id="fila" role="img"></div></div></div>
   <form class="in" id="f">
-    <div class="num"><span>Personas</span><div>
+    <div class="num" data-j="impostor"><span>Personas</span><div>
       <button type="button" id="p-menos" aria-label="Menos personas">−</button><output id="p"></output><button type="button" id="p-mas" aria-label="Más personas">+</button></div></div>
-    <div class="num"><span>Impostores</span><div>
+    <div class="num" data-j="impostor"><span>Impostores</span><div>
       <button type="button" id="i-menos" aria-label="Menos impostores">−</button><output id="i"></output><button type="button" id="i-mas" aria-label="Más impostores">+</button></div></div>
+    <div class="num" data-j="gestos"><span>Equipos</span><div>
+      <button type="button" id="e-menos" aria-label="Menos equipos">−</button><output id="e"></output><button type="button" id="e-mas" aria-label="Más equipos">+</button></div></div>
+    <div class="num" data-j="gestos"><span>Rondas</span><div>
+      <button type="button" id="r-menos" aria-label="Menos rondas">−</button><output id="r"></output><button type="button" id="r-mas" aria-label="Más rondas">+</button></div></div>
+    <div class="num" data-j="gestos"><span>Segundos por turno</span><div>
+      <button type="button" id="s-menos" aria-label="Menos tiempo">−</button><output id="s"></output><button type="button" id="s-mas" aria-label="Más tiempo">+</button></div></div>
     <fieldset><legend>Temática</legend><div id="temas"></div></fieldset>
-    <button class="go">Jugar</button>
+    <div class="pie"><button class="go">Jugar</button></div>
   </form>
 </main>
 
@@ -135,7 +176,19 @@ body[data-fase=visto] #son{color:#000}
   <button id="salir">Salir</button>
 </main>
 
+<main id="actua" hidden>
+  <button id="salir2">Salir</button>
+  <div id="seg" role="timer"></div>
+  <div id="barra"><i></i></div>
+  <div id="carta"></div>
+  <p id="llevan"></p>
+  <div class="dos"><button class="go" id="pasar">Pasar</button><button class="go" id="acierto">¡Acertaron!</button></div>
+</main>
+
 <main id="fin" hidden><div class="in">
+  <div class="sp" id="resumen"><h2 class="big" id="res"></h2><ul id="lista"></ul><p>¿Algo mal marcado? Toca la palabra para corregirla.</p></div>
+  <div class="sp" id="final"><h2 class="big" id="gana"></h2><div id="tabla"></div></div>
+  <button class="go" id="sigue"></button>
   <div class="sp" id="debate"><h2 class="big" id="empieza"></h2><p>Cada quien dice una pista sobre la palabra, sin decirla. Después, voten quién es el impostor.</p></div>
   <div class="sp" id="verdad"><div class="fila" id="desfile" aria-hidden="true"></div><dl><dt id="quien"></dt><dd class="big" id="imps"></dd><dt id="dpal">La palabra era</dt><dd class="big" id="pal"></dd></dl></div>
   <button class="go" id="revelar">Revelar</button>
@@ -157,14 +210,28 @@ const TEMAS = {
 };
 const LISTAS = Object.fromEntries(Object.entries(TEMAS).map(([k, v]) => [k, v.split(',')]));
 LISTAS['Mezcla'] = Object.values(LISTAS).flat();
+// Caras y gestos usa las mismas temáticas y añade estas.
+const SOLO_GESTOS = {
+  'Acciones': 'Cepillarse los dientes,Manejar un coche,Pescar,Planchar,Bailar salsa,Tocar la guitarra,Cambiar un pañal,Pasear al perro,Lavar los platos,Subir una escalera,Tomarse una selfie,Abrir un regalo,Ponerse los pantalones,Montar a caballo,Volar una cometa,Enhebrar una aguja,Hacer una pizza,Pelar una cebolla,Matar un mosquito,Andar en bicicleta,Barrer,Nadar,Maquillarse,Afeitarse,Bañarse,Dormir la siesta,Estornudar,Pintar una pared,Colgar la ropa,Saltar la cuerda,Remar,Inflar un globo,Pedir matrimonio,Caminar en la luna,Perder las llaves,Resbalarse,Cargar algo pesado,Romper una piñata,Soplar las velas,Tocar el piano',
+  'Personajes': 'Drácula,Frankenstein,Sherlock Holmes,Mickey Mouse,Pinocho,Blancanieves,Cenicienta,Caperucita Roja,Peter Pan,Tarzán,Zorro,Robin Hood,Santa Claus,Mario Bros,Pikachu,Bob Esponja,Homero Simpson,Hulk,Iron Man,La Mujer Maravilla,Capitán América,Darth Vader,Yoda,El Chavo del Ocho,El Chapulín Colorado,Cantinflas,Charles Chaplin,Michael Jackson,Shakira,Lionel Messi,Frida Kahlo,Cleopatra,Napoleón,Albert Einstein,Don Quijote,Popeye,Scooby-Doo,La Pantera Rosa,Goku,El Hombre Lobo'
+};
+const LISTAS_G = {...LISTAS, ...Object.fromEntries(Object.entries(SOLO_GESTOS).map(([k, v]) => [k, v.split(',')]))};
+delete LISTAS_G['Mezcla'];
+LISTAS_G['Mezcla'] = [...new Set(Object.values(LISTAS_G).flat())];
+// Qué listas usa cada juego y dónde guarda su temática y sus palabras ya usadas.
+const JUEGOS = {
+  impostor: {listas: LISTAS, tema: 'tema', usadas: 'usadas'},
+  gestos: {listas: LISTAS_G, tema: 'temaG', usadas: 'usadasG'}
+};
 const MIN = 3, MAX = 20, CLAVE = 'impostor', PAUSA = 500;
 const $ = id => document.getElementById(id);
 const azar = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const maxImp = n => Math.floor((n - 1) / 2);
 
-// fase: config | tapado | visto | debate | verdad
-let S = {fase: 'config', n: 5, k: 1, tema: 'Mezcla', usadas: [], turno: 0, imps: [], palabra: '', empieza: 0, sonido: true};
-let ultimo = 0, pintadas = 0;
+// fase: config | tapado | visto | debate | verdad (impostor) | listo | actua | resumen | final (caras y gestos)
+let S = {fase: 'config', n: 5, k: 1, tema: 'Mezcla', usadas: [], turno: 0, imps: [], palabra: '', empieza: 0, sonido: true,
+  juego: 'impostor', eq: 2, rondas: 3, seg: 60, temaG: 'Mezcla', usadasG: [], vez: 0, puntos: [], hechas: [], carta: '', resta: 0};
+let ultimo = 0, antes = {juego: '', cuantos: 0};
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const FINAL = 2700; // duración de la revelación: hasta entonces no responden los botones
 
@@ -215,6 +282,11 @@ const SONIDOS = {
   visto() { soplo(0, 1400, .2, .3); tono(0, 260, 620, .18, .4); tono(.12, 880, 880, .3, .2); },
   tapado() { soplo(0, 600, .18, .3); tono(0, 420, 130, .2, .5); },
   debate() { [392, 523, 659, 784].forEach((f, i) => tono(i * .11, f, f, i < 3 ? .22 : .6, .3, 'triangle')); },
+  acierto() { tono(0, 784, 784, .12, .35, 'triangle'); tono(.09, 1175, 1175, .35, .35, 'triangle'); },
+  pasar() { soplo(0, 900, .15, .35); tono(0, 330, 220, .14, .3, 'triangle'); },
+  tic() { tono(0, 1000, 1000, .06, .45, 'square'); },
+  tiempo() { tono(0, 196, 185, .7, .4, 'sawtooth'); tono(0, 147, 139, .7, .4, 'sawtooth'); },
+  final() { [523, 523, 523, 698, 880, 1047].forEach((f, i) => tono([0, .13, .26, .39, .54, .69][i], f, f, i < 5 ? .2 : .9, .35, 'triangle')); soplo(.69, 4000, .8, .25, 'highpass'); },
   verdad() {
     const g = quieto.matches ? 0 : 1.6;
     if (g) for (let i = 0; i < 32; i++) {
@@ -227,57 +299,148 @@ const SONIDOS = {
 };
 function sonar(cual) {
   // La vibración también es igual para todos.
-  try { navigator.vibrate?.(cual === 'verdad' && !quieto.matches ? [0, 1600, 220] : cual === 'verdad' ? 220 : 15); } catch {}
+  try { navigator.vibrate?.(cual === 'verdad' && !quieto.matches ? [0, 1600, 220] : cual === 'verdad' ? 220 : cual === 'tiempo' ? 400 : 15); } catch {}
   try { if (audio()) SONIDOS[cual](); } catch {}
 }
+// Un mimo por equipo, cada uno con su gesto: [brazos, piernas]
+const POSES = [
+  ['M23 30 8 14M37 30 52 14', 'M27 52 20 76M33 52 40 76'],
+  ['M23 30 8 38 20 48M37 30 54 24', 'M27 52 24 76M33 52 38 76'],
+  ['M23 30 8 24 10 8M37 30 52 40 50 54', 'M27 52 14 66 18 76M33 52 38 76'],
+  ['M23 30 10 42 24 46M37 30 50 42 36 46', 'M27 52 22 76M33 52 38 76'],
+  ['M23 30 4 30M37 30 56 30', 'M27 52 14 76M33 52 46 76'],
+  ['M23 30 12 20 22 6M37 30 48 20 38 6', 'M27 52 24 76M33 52 46 60 36 68']
+];
+const mimo = (i, clase) => `<svg viewBox="0 0 60 80" class="mimo ${clase}"><circle cx="30" cy="12" r="9"/><path class="tr" d="M30 34V46"/><path d="${POSES[i].join('')}"/></svg>`;
 const figura = (imp, i, clase = '') => `<svg viewBox="0 0 42 56" style="--i:${i}" class="${imp ? 'imp' : ''} ${clase}"><path d="M21 2a11 11 0 1 1 0 22a11 11 0 1 1 0-22ZM2 54V46a19 17 0 0 1 38 0V54Z"/></svg>`;
 
 
 function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify({n: S.n, k: S.k, tema: S.tema, usadas: S.usadas, sonido: S.sonido})); } catch {}
+  try { localStorage.setItem(CLAVE, JSON.stringify({n: S.n, k: S.k, tema: S.tema, usadas: S.usadas, sonido: S.sonido,
+    juego: S.juego, eq: S.eq, rondas: S.rondas, seg: S.seg, temaG: S.temaG, usadasG: S.usadasG})); } catch {}
 }
 function validar() {
   S.n = Math.min(MAX, Math.max(MIN, S.n | 0));
   S.k = Math.min(maxImp(S.n), Math.max(1, S.k | 0));
-  if (!Object.hasOwn(LISTAS, S.tema)) S.tema = 'Mezcla';
-  if (!Array.isArray(S.usadas)) S.usadas = [];
+  S.eq = Math.min(6, Math.max(2, S.eq | 0));
+  S.rondas = Math.min(10, Math.max(1, S.rondas | 0));
+  S.seg = Math.min(180, Math.max(30, S.seg | 0));
+  if (!Object.hasOwn(JUEGOS, S.juego)) S.juego = 'impostor';
+  for (const j of Object.values(JUEGOS)) {
+    if (!Object.hasOwn(j.listas, S[j.tema])) S[j.tema] = 'Mezcla';
+    if (!Array.isArray(S[j.usadas])) S[j.usadas] = [];
+  }
   S.sonido = S.sonido !== false;
 }
-function repartir() {
-  // No repite palabras hasta agotar la temática.
-  const lista = LISTAS[S.tema];
-  let libres = lista.filter(w => !S.usadas.includes(w));
+// Saca una palabra al azar; no repite hasta agotar la temática.
+function sacar(evitar) {
+  const j = JUEGOS[S.juego], lista = j.listas[S[j.tema]];
+  let libres = lista.filter(w => !S[j.usadas].includes(w));
   if (!libres.length) {
-    S.usadas = S.usadas.filter(w => !lista.includes(w));
-    libres = lista.filter(w => w !== S.palabra);
+    S[j.usadas] = S[j.usadas].filter(w => !lista.includes(w));
+    libres = lista.filter(w => !evitar.includes(w));
+    if (!libres.length) libres = lista;
   }
-  S.palabra = libres[azar(libres.length)];
-  S.usadas.push(S.palabra);
+  const w = libres[azar(libres.length)];
+  S[j.usadas].push(w);
+  guardar();
+  return w;
+}
+function repartir() {
+  S.palabra = sacar([S.palabra]);
   const todos = Array.from({length: S.n}, (_, i) => i + 1);
   S.imps = Array.from({length: S.k}, () => todos.splice(azar(todos.length), 1)[0]).sort((a, b) => a - b);
   S.empieza = 1 + azar(S.n);
   S.turno = 1;
-  guardar();
   ir('tapado', 'repartir');
 }
+// Caras y gestos
+const equipo = () => S.vez % S.eq;
+const ganados = () => S.hechas.filter(h => h.ok).length;
+const plural = n => n === 1 ? '1 punto' : n + ' puntos';
+function partida() {
+  S.vez = 0; S.puntos = Array(S.eq).fill(0); S.hechas = [];
+  ir('listo', 'repartir');
+}
+function actuar() {
+  S.hechas = []; S.resta = S.seg * 1000; S.carta = sacar([]);
+  ir('actua', 'visto');
+}
+function anotar(ok) {
+  if (S.fase !== 'actua' || performance.now() - ultimo < PAUSA) return;
+  S.hechas.push({w: S.carta, ok});
+  S.carta = sacar(S.hechas.map(h => h.w));
+  ir('actua', ok ? 'acierto' : 'pasar');
+  $('actua').classList.remove('bien');
+  if (ok) { void $('actua').offsetWidth; $('actua').classList.add('bien'); }
+}
+function reloj() {
+  const s = Math.ceil(S.resta / 1000);
+  if ($('seg').textContent !== String(s)) $('seg').textContent = s;
+  $('seg').className = s <= 5 ? 'prisa' : '';
+  $('barra').firstElementChild.style.transform = `scaleX(${Math.max(0, S.resta / (S.seg * 1000))})`;
+}
+// El reloj se detiene si la pantalla se bloquea o se cambia de aplicación.
+let marca = performance.now();
+setInterval(() => {
+  const ya = performance.now(), paso = Math.min(ya - marca, 400);
+  marca = ya;
+  if (S.fase !== 'actua' || document.hidden) return;
+  const antes = Math.ceil(S.resta / 1000);
+  S.resta -= paso;
+  if (S.resta <= 0) {
+    // La palabra pendiente queda en la lista por si la adivinaron justo al final.
+    S.hechas.push({w: S.carta, ok: false});
+    ir('resumen', 'tiempo');
+    return;
+  }
+  reloj();
+  const s = Math.ceil(S.resta / 1000);
+  if (s < antes && s <= 5) sonar('tic');
+}, 100);
+
 function ir(fase, sonido = fase) { S.fase = fase; if (SONIDOS[sonido]) sonar(sonido); ultimo = performance.now(); pintar(); }
 
 function pintar() {
-  const f = S.fase, enTurno = f === 'tapado' || f === 'visto', enFin = f === 'debate' || f === 'verdad';
+  const f = S.fase, enTurno = ['tapado', 'visto', 'listo'].includes(f), enFin = ['debate', 'verdad', 'resumen', 'final'].includes(f);
   document.body.dataset.fase = f;
   document.body.className = f === 'verdad' ? 'golpe' : '';
   $('son').setAttribute('aria-pressed', S.sonido);
-  $('config').hidden = f !== 'config'; $('turno').hidden = !enTurno; $('fin').hidden = !enFin;
+  $('config').hidden = f !== 'config'; $('turno').hidden = !enTurno; $('fin').hidden = !enFin; $('actua').hidden = f !== 'actua';
+  if (f !== 'actua') $('actua').classList.remove('bien');
+  $('salir').textContent = $('salir2').textContent = 'Salir';
   if (f === 'config') {
+    const g = S.juego === 'gestos';
+    for (const j in JUEGOS) $('j-' + j).setAttribute('aria-pressed', j === S.juego);
+    document.querySelectorAll('[data-j]').forEach(e => e.hidden = e.dataset.j !== S.juego);
+    $('e').value = S.eq; $('r').value = S.rondas; $('s').value = S.seg;
+    $('e-menos').disabled = S.eq <= 2; $('e-mas').disabled = S.eq >= 6;
+    $('r-menos').disabled = S.rondas <= 1; $('r-mas').disabled = S.rondas >= 10;
+    $('s-menos').disabled = S.seg <= 30; $('s-mas').disabled = S.seg >= 180;
     $('p').value = S.n; $('i').value = S.k;
     $('p-menos').disabled = S.n <= MIN; $('p-mas').disabled = S.n >= MAX;
     $('i-menos').disabled = S.k <= 1; $('i-mas').disabled = S.k >= maxImp(S.n);
-    $('fila').className = S.n <= 4 ? 'solo' : S.n > 10 ? 'muchos' : '';
-    $('fila').setAttribute('aria-label', `${S.n} personas, ${S.k} de ellas impostoras`);
-    $('fila').innerHTML = Array.from({length: S.n}, (_, i) =>
-      figura(i >= S.n - S.k, i, i >= pintadas ? 'nuevo' : '')).join('');
-    pintadas = S.n;
-    document.querySelectorAll('#temas input').forEach(e => e.checked = e.value === S.tema);
+    $('fila').className = g ? 'equipos' : S.n <= 4 ? 'solo' : S.n > 10 ? 'muchos' : '';
+    $('fila').setAttribute('aria-label', g ? `${S.eq} equipos` : `${S.n} personas, ${S.k} de ellas impostoras`);
+    const clave = S.juego === antes.juego ? antes.cuantos : 0;
+    $('fila').innerHTML = g ? Array.from({length: S.eq}, (_, i) => mimo(i, i >= clave ? 'nuevo' : '')).join('') : Array.from({length: S.n}, (_, i) =>
+      figura(i >= S.n - S.k, i, i >= clave ? 'nuevo' : '')).join('');
+    const J = JUEGOS[S.juego];
+    if (S.juego !== antes.juego) $('temas').innerHTML = ['Mezcla', ...Object.keys(J.listas).filter(k => k !== 'Mezcla')].map((x, i) =>
+      `<label><input type="radio" name="tema" id="t${i}" value="${x}">${x}</label>`).join('');
+    antes = {juego: S.juego, cuantos: g ? S.eq : S.n};
+    document.querySelectorAll('#temas input').forEach(e => e.checked = e.value === S[J.tema]);
+  } else if (f === 'listo') {
+    $('toque').className = 'tapado';
+    $('rot').textContent = 'Equipo';
+    $('cen').textContent = equipo() + 1;
+    $('pie').textContent = `Ronda ${Math.floor(S.vez / S.eq) + 1} de ${S.rondas}\nEl teléfono, solo para quien actúa.\nToca para empezar`;
+  } else if (f === 'actua') {
+    const w = document.createElement('div');
+    w.className = 'big'; w.textContent = S.carta;
+    $('carta').replaceChildren(w);
+    $('llevan').textContent = `Equipo ${equipo() + 1}: ${plural(ganados())}`;
+    reloj();
   } else if (enTurno) {
     const visto = f === 'visto';
     $('toque').className = f;
@@ -286,9 +449,22 @@ function pintar() {
     $('pie').textContent = !visto ? 'Toca para ver tu palabra' : S.turno < S.n ? 'Toca y pasa el teléfono' : 'Toca para empezar';
   } else {
     const v = f === 'verdad';
-    $('debate').hidden = $('revelar').hidden = v;
-    $('verdad').hidden = $('otra').hidden = !v;
-    $('cambiar').hidden = !v;
+    $('debate').hidden = $('revelar').hidden = f !== 'debate';
+    $('verdad').hidden = !v;
+    $('otra').hidden = $('cambiar').hidden = !v && f !== 'final';
+    $('otra').textContent = v ? 'Otra ronda' : 'Otra partida';
+    $('resumen').hidden = $('sigue').hidden = f !== 'resumen';
+    $('final').hidden = f !== 'final';
+    if (f === 'resumen') {
+      $('sigue').textContent = S.vez + 1 < S.eq * S.rondas ? `Sigue el equipo ${(S.vez + 1) % S.eq + 1}` : 'Ver resultados';
+      $('res').textContent = `Equipo ${equipo() + 1}: ${plural(ganados())}`;
+      $('lista').innerHTML = S.hechas.map((h, i) => `<li><button data-i="${i}" aria-pressed="${h.ok}"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="m8 13.5 3.5 3.5L18.5 9.5"/></svg>${h.w}</button></li>`).join('');
+    }
+    if (f === 'final') {
+      const max = Math.max(...S.puntos), mejores = S.puntos.flatMap((p, i) => p === max ? [String(i + 1)] : []);
+      $('gana').textContent = mejores.length > 1 ? `Empate de los equipos ${new Intl.ListFormat('es').format(mejores)}` : `¡Gana el equipo ${mejores[0]}!`;
+      $('tabla').innerHTML = S.puntos.map((p, i) => `<div><span>Equipo ${i + 1}</span><i style="width:${max ? p / max * 100 : 0}%"></i><b>${p}</b></div>`).join('');
+    }
     $('empieza').textContent = `Empieza el jugador ${S.empieza}`;
     // Los datos secretos solo entran en la página al revelar.
     $('quien').textContent = S.k > 1 ? 'Los impostores eran' : 'El impostor era';
@@ -299,12 +475,12 @@ function pintar() {
   scrollTo(0, 0);
 }
 
-$('temas').innerHTML = ['Mezcla', ...Object.keys(TEMAS)].map((t, i) =>
-  `<label><input type="radio" name="tema" id="t${i}" value="${t}">${t}</label>`).join('');
-$('temas').onchange = e => { S.tema = e.target.value; guardar(); sonar('tema'); };
-for (const [id, campo, d] of [['p-menos', 'n', -1], ['p-mas', 'n', 1], ['i-menos', 'k', -1], ['i-mas', 'k', 1]])
+for (const j in JUEGOS) $('j-' + j).onclick = () => { S.juego = j; guardar(); pintar(); sonar('tema'); };
+$('temas').onchange = e => { S[JUEGOS[S.juego].tema] = e.target.value; guardar(); sonar('tema'); };
+for (const [id, campo, d] of [['p-menos', 'n', -1], ['p-mas', 'n', 1], ['i-menos', 'k', -1], ['i-mas', 'k', 1],
+  ['e-menos', 'eq', -1], ['e-mas', 'eq', 1], ['r-menos', 'rondas', -1], ['r-mas', 'rondas', 1], ['s-menos', 'seg', -15], ['s-mas', 'seg', 15]])
   $(id).onclick = () => { S[campo] += d; validar(); guardar(); pintar(); sonar(d > 0 ? 'mas' : 'menos'); };
-$('f').onsubmit = e => { e.preventDefault(); repartir(); };
+$('f').onsubmit = e => { e.preventDefault(); S.juego === 'gestos' ? partida() : repartir(); };
 $('son').onclick = () => {
   S.sonido = !S.sonido; guardar();
   $('son').setAttribute('aria-pressed', S.sonido);
@@ -316,15 +492,42 @@ $('toque').onclick = e => {
   // El círculo se abre desde el dedo (o desde el centro si se usa el teclado).
   $('toque').style.setProperty('--x', e.detail ? e.clientX + 'px' : '50%');
   $('toque').style.setProperty('--y', e.detail ? e.clientY + 'px' : '50%');
-  if (S.fase === 'tapado') ir('visto');
+  if (S.fase === 'listo') actuar();
+  else if (S.fase === 'tapado') ir('visto');
   else if (S.turno < S.n) { S.turno++; ir('tapado'); }
   else ir('debate');
 };
 $('revelar').onclick = () => { if (performance.now() - ultimo >= PAUSA) ir('verdad'); };
-const finListo = () => performance.now() - ultimo >= (quieto.matches ? PAUSA : FINAL);
-$('otra').onclick = () => { if (finListo()) repartir(); };
+const finListo = () => performance.now() - ultimo >= (S.fase === 'final' || quieto.matches ? PAUSA : FINAL);
+$('otra').onclick = () => { if (finListo()) S.fase === 'final' ? partida() : repartir(); };
 $('cambiar').onclick = () => { if (finListo()) ir('config', 'menos'); };
-$('salir').onclick = () => ir('config', 'menos');
+$('salir').onclick = $('salir2').onclick = e => {
+  // En una partida por equipos hay puntos que perder: pide un segundo toque.
+  const b = e.currentTarget;
+  if (S.juego === 'gestos' && b.textContent === 'Salir') {
+    b.textContent = '¿Salir?';
+    setTimeout(() => { b.textContent = 'Salir'; }, 2500);
+  } else ir('config', 'menos');
+};
+$('acierto').onclick = () => anotar(true);
+$('pasar').onclick = () => anotar(false);
+$('lista').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || performance.now() - ultimo < 800) return;
+  const h = S.hechas[b.dataset.i];
+  h.ok = !h.ok;
+  b.setAttribute('aria-pressed', h.ok);
+  $('res').textContent = `Equipo ${equipo() + 1}: ${plural(ganados())}`;
+  sonar(h.ok ? 'mas' : 'menos');
+};
+$('sigue').onclick = () => {
+  // Espera un poco: alguien puede estar tocando "Acertaron" justo cuando acaba el tiempo.
+  if (performance.now() - ultimo < 800) return;
+  S.puntos[equipo()] += ganados();
+  S.hechas = [];
+  S.vez++;
+  if (S.vez < S.eq * S.rondas) ir('listo', 'tapado'); else ir('final');
+};
 
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch {}
 const hot = window.claude?.hot;
