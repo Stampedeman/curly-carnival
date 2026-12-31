@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El impostor</title>
-<meta name="claude:search" content="Juego de fiesta del impostor en español para un solo dispositivo. Se elige cuántas personas juegan, cuántos impostores hay y la temática, y el teléfono pasa de mano en mano con un toque mostrando la palabra secreta o el papel de impostor. Diseño en blanco y negro. Parecido a Spyfall, Undercover o la palabra secreta.">
+<meta name="claude:search" content="Juego de fiesta del impostor en español para un solo dispositivo. Se elige cuántas personas juegan, cuántos impostores hay y la temática, y el teléfono pasa de mano en mano con un toque mostrando la palabra secreta o el papel de impostor. Diseño en blanco y negro, con sonidos y animaciones que se pueden silenciar. Parecido a Spyfall, Undercover o la palabra secreta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
@@ -64,9 +64,59 @@ legend{font-weight:650;margin-bottom:10px;padding:0}
 #fin p{font-size:18px}
 #fin dt{font-size:18px;margin-bottom:6px}
 #fin dd+dt{margin-top:32px}
+#fin .fila{display:flex;flex-wrap:wrap;gap:8px}
+#fin .fila svg{width:32px;height:43px;overflow:visible}
+#fin .fila path{stroke:#fff;stroke-width:2.5;fill:#fff}
+#fin .fila .imp path{fill:#000}
+
+/* Sonido */
+#son{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;color:#fff;z-index:2}
+#son svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#son[aria-pressed=true] .no,#son[aria-pressed=false] .si{display:none}
+body[data-fase=tapado] #son,body[data-fase=visto] #son{right:auto;left:10px}
+body[data-fase=visto] #son{color:#000}
+
+/* Efectos. La pantalla anterior desaparece al instante: la palabra nunca queda a la vista durante la animación. */
+@media (prefers-reduced-motion:no-preference){
+  button{transition:transform .12s}
+  .num button:active,.go:active,#son:active,#temas label:active{transform:scale(.93)}
+  #temas label{transition:transform .12s}
+  #fila .nuevo{animation:salta .35s cubic-bezier(.3,1.6,.5,1) both;transform-origin:50% 100%}
+  #turno:has(.tapado){background:#fff}
+  #turno:has(.visto){background:#000}
+  #toque.tapado{animation:tapa .4s ease-out both}
+  #toque.visto{animation:abre .4s ease-out both}
+  #toque.tapado #cen{animation:num .45s cubic-bezier(.3,1.5,.5,1) both}
+  #toque.visto #cen{animation:pal .45s cubic-bezier(.3,1.5,.5,1) both}
+  #toque.tapado #pie{animation:late 1.6s 1s ease-in-out infinite}
+  #empieza{animation:num .5s cubic-bezier(.3,1.5,.5,1) both}
+  #fin .fila svg{animation:tiembla .3s calc(var(--i)*-.07s) ease-in-out 5}
+  #fin .fila .imp path{animation:delata .15s 1.6s both}
+  #fin .fila .imp{animation:tiembla .3s calc(var(--i)*-.07s) ease-in-out 5,brinca .5s 1.6s ease-out}
+  #imps{animation:sello .35s 1.6s cubic-bezier(.2,1.3,.4,1) both}
+  #pal,#dpal{animation:sube .4s 2.3s ease-out both}
+  #otra,#cambiar{animation:sube .3s 2.6s ease-out both}
+  body.golpe{animation:sacude .35s 1.65s linear}
+  body.golpe::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;animation:flash .5s 1.6s ease-out both}
+}
+@keyframes salta{from{transform:scale(0)}}
+@keyframes tapa{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
+@keyframes abre{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
+@keyframes num{from{transform:scale(.4)}}
+@keyframes pal{from{transform:scale(.7)}}
+@keyframes late{50%{transform:translateY(-6px)}}
+@keyframes tiembla{25%{transform:translateY(-5px)}75%{transform:translateY(3px)}}
+@keyframes delata{from{fill:#fff}}
+@keyframes brinca{40%{transform:translateY(-14px)}}
+@keyframes sello{from{transform:scale(2.4);opacity:0}}
+@keyframes sube{from{transform:translateY(16px);opacity:0}}
+@keyframes sacude{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(3px,3px)}}
+@keyframes flash{0%{opacity:0}1%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
+
+<button id="son" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="si" d="M16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="no" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
 
 <main id="config">
   <div id="gente"><div class="in"><h1>El impostor</h1><div id="fila" role="img"></div></div></div>
@@ -87,7 +137,7 @@ legend{font-weight:650;margin-bottom:10px;padding:0}
 
 <main id="fin" hidden><div class="in">
   <div class="sp" id="debate"><h2 class="big" id="empieza"></h2><p>Cada quien dice una pista sobre la palabra, sin decirla. Después, voten quién es el impostor.</p></div>
-  <div class="sp" id="verdad"><dl><dt id="quien"></dt><dd class="big" id="imps"></dd><dt>La palabra era</dt><dd class="big" id="pal"></dd></dl></div>
+  <div class="sp" id="verdad"><div class="fila" id="desfile" aria-hidden="true"></div><dl><dt id="quien"></dt><dd class="big" id="imps"></dd><dt id="dpal">La palabra era</dt><dd class="big" id="pal"></dd></dl></div>
   <button class="go" id="revelar">Revelar</button>
   <button class="go" id="otra">Otra ronda</button>
   <button class="alt" id="cambiar">Cambiar configuración</button>
@@ -113,17 +163,85 @@ const azar = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const maxImp = n => Math.floor((n - 1) / 2);
 
 // fase: config | tapado | visto | debate | verdad
-let S = {fase: 'config', n: 5, k: 1, tema: 'Mezcla', usadas: [], turno: 0, imps: [], palabra: '', empieza: 0};
-let ultimo = 0;
+let S = {fase: 'config', n: 5, k: 1, tema: 'Mezcla', usadas: [], turno: 0, imps: [], palabra: '', empieza: 0, sonido: true};
+let ultimo = 0, pintadas = 0;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const FINAL = 2700; // duración de la revelación: hasta entonces no responden los botones
+
+// Sonidos sintetizados, sin archivos. Al ver la palabra suena siempre lo mismo,
+// sea o no impostor, para no delatar a nadie.
+let ac, sal, ruido;
+function audio() {
+  if (!S.sonido) return null;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      sal = ac.createGain(); sal.gain.value = .7;
+      const c = ac.createDynamicsCompressor();
+      sal.connect(c); c.connect(ac.destination);
+      ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    sal.gain.value = .7;
+    return ac;
+  } catch { return null; }
+}
+function envolver(nodo, t, dur, vol) {
+  const g = ac.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .008);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  nodo.connect(g); g.connect(sal);
+}
+function tono(en, de, a, dur, vol = .4, tipo = 'sine') {
+  const t = ac.currentTime + en, o = ac.createOscillator();
+  o.type = tipo;
+  o.frequency.setValueAtTime(de, t);
+  o.frequency.exponentialRampToValueAtTime(a, t + dur);
+  envolver(o, t, dur, vol); o.start(t); o.stop(t + dur);
+}
+function soplo(en, frec, dur, vol = .3, tipo = 'bandpass') {
+  const t = ac.currentTime + en, s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  s.buffer = ruido; f.type = tipo; f.frequency.value = frec;
+  s.connect(f); envolver(f, t, dur, vol); s.start(t, Math.random() * .2); s.stop(t + dur);
+}
+const SONIDOS = {
+  mas() { tono(0, 520, 780, .09, .3, 'triangle'); },
+  menos() { tono(0, 520, 340, .09, .3, 'triangle'); },
+  tema() { tono(0, 660, 660, .06, .3, 'triangle'); },
+  repartir() { for (let i = 0; i < 7; i++) soplo(i * .05, 1800 + i * 250, .05, .5); },
+  visto() { soplo(0, 1400, .2, .3); tono(0, 260, 620, .18, .4); tono(.12, 880, 880, .3, .2); },
+  tapado() { soplo(0, 600, .18, .3); tono(0, 420, 130, .2, .5); },
+  debate() { [392, 523, 659, 784].forEach((f, i) => tono(i * .11, f, f, i < 3 ? .22 : .6, .3, 'triangle')); },
+  verdad() {
+    const g = quieto.matches ? 0 : 1.6;
+    if (g) for (let i = 0; i < 32; i++) {
+      soplo(i * .05, 260, .07, .25 + i * .02, 'lowpass');
+      tono(i * .05, 130, 80, .06, .1 + i * .008);
+    }
+    tono(g, 170, 38, .9, .9); soplo(g, 3500, .8, .35, 'highpass'); tono(g, 233, 220, .7, .2, 'sawtooth');
+    [659, 988].forEach((f, i) => tono(g + .7 + i * .1, f, f, .6, .25, 'triangle'));
+  }
+};
+function sonar(cual) {
+  // La vibración también es igual para todos.
+  try { navigator.vibrate?.(cual === 'verdad' && !quieto.matches ? [0, 1600, 220] : cual === 'verdad' ? 220 : 15); } catch {}
+  try { if (audio()) SONIDOS[cual](); } catch {}
+}
+const figura = (imp, i, clase = '') => `<svg viewBox="0 0 42 56" style="--i:${i}" class="${imp ? 'imp' : ''} ${clase}"><path d="M21 2a11 11 0 1 1 0 22a11 11 0 1 1 0-22ZM2 54V46a19 17 0 0 1 38 0V54Z"/></svg>`;
+
 
 function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify({n: S.n, k: S.k, tema: S.tema, usadas: S.usadas})); } catch {}
+  try { localStorage.setItem(CLAVE, JSON.stringify({n: S.n, k: S.k, tema: S.tema, usadas: S.usadas, sonido: S.sonido})); } catch {}
 }
 function validar() {
   S.n = Math.min(MAX, Math.max(MIN, S.n | 0));
   S.k = Math.min(maxImp(S.n), Math.max(1, S.k | 0));
   if (!Object.hasOwn(LISTAS, S.tema)) S.tema = 'Mezcla';
   if (!Array.isArray(S.usadas)) S.usadas = [];
+  S.sonido = S.sonido !== false;
 }
 function repartir() {
   // No repite palabras hasta agotar la temática.
@@ -140,12 +258,15 @@ function repartir() {
   S.empieza = 1 + azar(S.n);
   S.turno = 1;
   guardar();
-  ir('tapado');
+  ir('tapado', 'repartir');
 }
-function ir(fase) { S.fase = fase; ultimo = performance.now(); pintar(); }
+function ir(fase, sonido = fase) { S.fase = fase; if (SONIDOS[sonido]) sonar(sonido); ultimo = performance.now(); pintar(); }
 
 function pintar() {
   const f = S.fase, enTurno = f === 'tapado' || f === 'visto', enFin = f === 'debate' || f === 'verdad';
+  document.body.dataset.fase = f;
+  document.body.className = f === 'verdad' ? 'golpe' : '';
+  $('son').setAttribute('aria-pressed', S.sonido);
   $('config').hidden = f !== 'config'; $('turno').hidden = !enTurno; $('fin').hidden = !enFin;
   if (f === 'config') {
     $('p').value = S.n; $('i').value = S.k;
@@ -154,7 +275,8 @@ function pintar() {
     $('fila').className = S.n <= 4 ? 'solo' : S.n > 10 ? 'muchos' : '';
     $('fila').setAttribute('aria-label', `${S.n} personas, ${S.k} de ellas impostoras`);
     $('fila').innerHTML = Array.from({length: S.n}, (_, i) =>
-      `<svg viewBox="0 0 42 56" class="${i >= S.n - S.k ? 'imp' : ''}"><path d="M21 2a11 11 0 1 1 0 22a11 11 0 1 1 0-22ZM2 54V46a19 17 0 0 1 38 0V54Z"/></svg>`).join('');
+      figura(i >= S.n - S.k, i, i >= pintadas ? 'nuevo' : '')).join('');
+    pintadas = S.n;
     document.querySelectorAll('#temas input').forEach(e => e.checked = e.value === S.tema);
   } else if (enTurno) {
     const visto = f === 'visto';
@@ -171,6 +293,7 @@ function pintar() {
     // Los datos secretos solo entran en la página al revelar.
     $('quien').textContent = S.k > 1 ? 'Los impostores eran' : 'El impostor era';
     $('imps').textContent = v ? (S.k > 1 ? 'Jugadores ' : 'Jugador ') + new Intl.ListFormat('es').format(S.imps.map(String)) : '';
+    $('desfile').innerHTML = v ? Array.from({length: S.n}, (_, i) => figura(S.imps.includes(i + 1), i)).join('') : '';
     $('pal').textContent = v ? S.palabra : '';
   }
   scrollTo(0, 0);
@@ -178,24 +301,34 @@ function pintar() {
 
 $('temas').innerHTML = ['Mezcla', ...Object.keys(TEMAS)].map((t, i) =>
   `<label><input type="radio" name="tema" id="t${i}" value="${t}">${t}</label>`).join('');
-$('temas').onchange = e => { S.tema = e.target.value; guardar(); };
+$('temas').onchange = e => { S.tema = e.target.value; guardar(); sonar('tema'); };
 for (const [id, campo, d] of [['p-menos', 'n', -1], ['p-mas', 'n', 1], ['i-menos', 'k', -1], ['i-mas', 'k', 1]])
-  $(id).onclick = () => { S[campo] += d; validar(); guardar(); pintar(); };
+  $(id).onclick = () => { S[campo] += d; validar(); guardar(); pintar(); sonar(d > 0 ? 'mas' : 'menos'); };
 $('f').onsubmit = e => { e.preventDefault(); repartir(); };
-$('toque').onclick = () => {
+$('son').onclick = () => {
+  S.sonido = !S.sonido; guardar();
+  $('son').setAttribute('aria-pressed', S.sonido);
+  if (S.sonido) sonar('tema'); else if (ac) sal.gain.value = 0;
+};
+$('toque').onclick = e => {
   // Un doble toque accidental no debe saltarse a nadie ni enseñar la palabra siguiente.
   if (performance.now() - ultimo < PAUSA) return;
+  // El círculo se abre desde el dedo (o desde el centro si se usa el teclado).
+  $('toque').style.setProperty('--x', e.detail ? e.clientX + 'px' : '50%');
+  $('toque').style.setProperty('--y', e.detail ? e.clientY + 'px' : '50%');
   if (S.fase === 'tapado') ir('visto');
   else if (S.turno < S.n) { S.turno++; ir('tapado'); }
   else ir('debate');
 };
 $('revelar').onclick = () => { if (performance.now() - ultimo >= PAUSA) ir('verdad'); };
-$('otra').onclick = () => { if (performance.now() - ultimo >= PAUSA) repartir(); };
-$('salir').onclick = $('cambiar').onclick = () => ir('config');
+const finListo = () => performance.now() - ultimo >= (quieto.matches ? PAUSA : FINAL);
+$('otra').onclick = () => { if (finListo()) repartir(); };
+$('cambiar').onclick = () => { if (finListo()) ir('config', 'menos'); };
+$('salir').onclick = () => ir('config', 'menos');
 
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch {}
 const hot = window.claude?.hot;
-const arrancar = d => { if (d?.fase) S = d; validar(); pintar(); };
+const arrancar = d => { if (d?.fase) Object.assign(S, d); validar(); pintar(); };
 hot?.snapshot?.(() => S);
 if (hot?.ready) hot.ready(arrancar); else arrancar(hot?.data);
 }
